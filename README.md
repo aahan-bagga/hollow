@@ -25,7 +25,7 @@ def calculate_discount(price, percent):
     return price * (1 - percent / 100)
 
 def test_discount():
-    calculate_discount(100, 20)      # passes. checks nothing. 100% covered.
+    calculate_discount(100, 20)      # passes. checks nothing. this is the problem
 ```
 Faulty behavior ^^
 
