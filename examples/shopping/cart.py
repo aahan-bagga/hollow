@@ -1,4 +1,4 @@
-"""Example Program: Random store with example cart given here."""
+# example program, store with shopping cart
 
 from typing import Dict, Iterator, List
 
