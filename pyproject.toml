@@ -12,7 +12,7 @@ license = { text = "MIT" }
 dependencies = ["coverage>=7.0", "pytest>=7.0"]
 
 [project.scripts]
-hollow = "hollow.cli:main"
+hollow = "hollow.command_line_orchestrator:main"
 
 [tool.setuptools]
 packages = ["hollow"]

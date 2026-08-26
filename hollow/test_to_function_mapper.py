@@ -1,8 +1,9 @@
-"""Build the map of which tests touch which functions.
+#Build the map of which tests touch which functions high efficiency
 
-This index is what makes the tool fast: rerunning three tests per function beats
-rerunning the whole suite thousands of times.
-"""
+#This index is what makes Hollow fast rerunning three tests per function beats
+
+#rerunning the whole suite thousands of times
+
 
 import os
 import subprocess
@@ -11,7 +12,7 @@ import tempfile
 
 import coverage
 
-from .rewrite import find_functions
+from .function_indexer_and_rewriter import find_functions
 
 
 def module_name_for(path, root):
@@ -23,7 +24,7 @@ def module_name_for(path, root):
 
 
 def index_functions(source_dir, root):
-    """Every hollowable function under `source_dir`."""
+    #Every hollowable function under source_dir
     sites = []
     for dirpath, dirnames, filenames in os.walk(source_dir):
         dirnames[:] = [d for d in dirnames if d not in {"__pycache__", ".git", ".venv"}]
@@ -38,7 +39,7 @@ def index_functions(source_dir, root):
 
 
 def collect_coverage(root, source_dir, test_dir):
-    """Run the suite once under coverage, recording a context per test function."""
+    #Run the suite once under coverage recording a context per test function
     data_file = os.path.join(tempfile.mkdtemp(prefix="hollow-"), ".coverage")
     config = os.path.join(os.path.dirname(data_file), "coveragerc")
     with open(config, "w", encoding="utf-8") as handle:
@@ -66,14 +67,13 @@ def collect_coverage(root, source_dir, test_dir):
 
 
 def build_module_index(root):
-    """Map every dotted suffix of every module path back to its file.
-
-    Coverage labels a context with the test's *import* name — often just
-    `test_cart.test_subtotal`, with no package prefix — so the dotted string
-    cannot be resolved by joining it onto the root. Indexing every suffix
-    (`examples.tests.test_cart`, `tests.test_cart`, `test_cart`) resolves it
-    regardless of how the suite is laid out.
-    """
+    #Map every dotted suffix of every module path back to its file
+    #
+    #Coverage labels a context with the tests import name often just
+    #test_cart.test_subtotal with no package prefix so the dotted string
+    #cannot be resolved by joining it onto the root Indexing every suffix
+    #examples.tests.test_cart tests.test_cart test_cart resolves it
+    #regardless of how the suite is laid out
     index = {}
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in {"__pycache__", ".git", ".venv", "node_modules"}]
@@ -88,7 +88,7 @@ def build_module_index(root):
 
 
 def context_to_nodeid(context, root, module_index):
-    """Turn coverage's dotted context into a pytest node id."""
+    #Turn coverages dotted context into a pytest node id
     context = context.split("|")[0]
     if not context:
         return None
@@ -101,7 +101,7 @@ def context_to_nodeid(context, root, module_index):
 
 
 def covering_tests(data, site, root, module_index):
-    """Which tests executed any line inside this function's body."""
+    #Which tests executed any line inside this functions body
     contexts_by_line = data.contexts_by_lineno(site.path)
     found = set()
     for lineno, contexts in contexts_by_line.items():

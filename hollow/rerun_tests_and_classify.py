@@ -1,4 +1,4 @@
-"""Hollow each function, rerun only its covering tests, classify what happened."""
+#hollow each function rereun only its covering tests classify what happened
 
 import json
 import os
@@ -23,7 +23,7 @@ class Result:
         self.evidence = evidence or []
 
     def receipt(self):
-        """Everything needed to check this finding by hand."""
+        #Everything needed to check this finding by hand
         return {
             "function": self.site.id,
             "file": os.path.relpath(self.site.path),
@@ -44,16 +44,15 @@ def _inside(path, directory):
 
 
 def _is_genuine_kill(failure, source_dir):
-    """Did something actually *check* the result, or did the removal just break things?
-
-    An AssertionError means a check ran and disagreed — that is evidence. Where it
-    was raised does not matter: pytest's bare `assert` reports the test file, while
-    unittest's assertEqual reports unittest/case.py, and both are real checks.
-
-    The one exception is an AssertionError raised inside the package under analysis,
-    which is a defensive assert in library code tripping over the dummy value, not a
-    test making a judgement.
-    """
+    #Did something actually check the result or did the removal just break things
+    #
+    #An AssertionError means a check ran and disagreed that is evidence Where it
+    #was raised does not matter pytests bare assert reports the test file while
+    #unittests assertEqual reports unittest/case.py and both are real checks
+    #
+    #The one exception is an AssertionError raised inside the package under analysis
+    #which is a defensive assert in library code tripping over the dummy value not a
+    #test making a judgement
     return failure["type"] == "AssertionError" and not _inside(failure["file"], source_dir)
 
 
@@ -72,10 +71,10 @@ def run_one(site, tests, root, dummy, source_dir):
     )
 
     proc = subprocess.run(
-        # No -x: every covering test must run. Stopping at the first failure would
-        # make the verdict depend on test ordering, since a later test might be the
-        # one holding a real assertion.
-        [sys.executable, "-m", "pytest", "-p", "hollow.plugin", "-q", "--no-header", *tests],
+        # No -x every covering test must run Stopping at the first failure would
+        # make the verdict depend on test ordering since a later test might be the
+        # one holding a real assertion
+        [sys.executable, "-m", "pytest", "-p", "hollow.pytest_module_swap_plugin", "-q", "--no-header", *tests],
         cwd=root,
         env=env,
         capture_output=True,
@@ -88,12 +87,12 @@ def run_one(site, tests, root, dummy, source_dir):
             failures = json.load(handle).get("failures", [])
 
     if proc.returncode == 0:
-        # Every test that touches this function passed with the body deleted.
+        # Every test that touches this function passed with the body deleted
         return Result(site, UNPROTECTED, tests, "all covering tests passed with the body removed", dummy)
 
     if not failures:
-        # Non-zero exit with no recorded test failure means collection or import
-        # broke. Not evidence about the function either way.
+        # Non zero exit with no recorded test failure means collection or import
+        # broke Not evidence about the function either way
         return Result(
             site, INCONCLUSIVE, tests, "test run errored before reporting a failure", dummy,
             [proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else "no output"],
@@ -107,8 +106,8 @@ def run_one(site, tests, root, dummy, source_dir):
                 [f"{failure['test']} -> {failure['type']}"],
             )
 
-    # Something broke, but nothing asserted. The failure landed somewhere
-    # unrelated, so it is not proof the function was checked.
+    # Something broke but nothing asserted The failure landed somewhere
+    # unrelated so it is not proof the function was checked
     first = failures[0]
     return Result(
         site, INCONCLUSIVE, tests,

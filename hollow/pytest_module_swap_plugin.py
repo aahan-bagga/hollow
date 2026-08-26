@@ -1,8 +1,7 @@
-"""pytest plugin: swaps in the hollowed module at import time, records why tests failed.
-
-Loaded with `-p hollow.plugin`, which runs before collection imports anything, so
-the module under test is compiled from rewritten source rather than patched later.
-"""
+#pytest plugin swaps in the hollowed module at import time records why tests failed
+#
+#Loaded with -p hollow.pytest_module_swap_plugin which runs before collection imports anything so
+#the module under test is compiled from rewritten source rather than patched later
 
 import importlib.abc
 import importlib.machinery
@@ -10,7 +9,7 @@ import json
 import os
 import sys
 
-from .rewrite import hollow_source
+from .function_indexer_and_rewriter import hollow_source
 
 
 class HollowLoader(importlib.machinery.SourceFileLoader):
@@ -19,8 +18,8 @@ class HollowLoader(importlib.machinery.SourceFileLoader):
         self.qualname = qualname
 
     def get_code(self, fullname):
-        # Compile straight from rewritten source. Going through the normal path
-        # would hand back a cached .pyc built from the original file.
+        # Compile straight from rewritten source Going through the normal path
+        # would hand back a cached .pyc built from the original file
         with open(self.path, "r", encoding="utf-8") as handle:
             source = handle.read()
         rewritten = hollow_source(source, self.qualname, self.path)
@@ -55,7 +54,7 @@ def pytest_configure(config):
     if not module or not qualname:
         return
     sys.dont_write_bytecode = True
-    # Drop any already-imported copy so our loader gets a chance.
+    # Drop any already imported copy so our loader gets a chance
     for name in list(sys.modules):
         if name == module or name.startswith(module + "."):
             del sys.modules[name]
@@ -63,11 +62,10 @@ def pytest_configure(config):
 
 
 def pytest_runtest_makereport(item, call):
-    """Record the deepest traceback frame of each failure.
-
-    This is what separates 'a test noticed the function was gone' from 'something
-    unrelated blew up three frames away'. Only the first kind is evidence.
-    """
+    #Record the deepest traceback frame of each failure
+    #
+    #This is what separates a test noticed the function was gone from something
+    #unrelated blew up three frames away Only the first kind is evidence
     if call.when != "call" or call.excinfo is None:
         return
     traceback = call.excinfo.traceback

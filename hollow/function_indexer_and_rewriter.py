@@ -1,11 +1,8 @@
-"""Replace a single function body with a dummy return, preserving everything else.
+#Replace a single function body with a dummy return
+#preserving everything else
 
-The whole tool rests on this being correct. If hollowing a function also changes
-its decorators, its signature, or whether it is a generator, then every downstream
-result is measuring the wrong thing.
-"""
 
-import ast
+import ast #usage of Abstract Syntax Trees for navigating source code
 
 # Functions with these names are skipped. Hollowing a constructor leaves every
 # attribute unset, so the failure lands somewhere unrelated and tells us nothing.
